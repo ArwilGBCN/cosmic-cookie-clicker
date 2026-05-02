@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, touch-action: manipulation" />
+  <title>Cosmic Cookie Clicker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at center, #1b1c3e, #0a0b1a);
+      color: #f0e6d2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 1rem;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    .stats {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 1.5rem;
+      padding: 1rem 2rem;
+      width: 100%;
+      backdrop-filter: blur(6px);
+    }
+
+    .cookie-count {
+      font-size: 2.8rem;
+      font-weight: bold;
+      color: #f7d774;
+      text-shadow: 0 0 10px #f0a500;
+      word-break: break-word;
+    }
+
+    .per-second {
+      font-size: 1.2rem;
+      color: #b0b0d0;
+      margin-top: 0.3rem;
+    }
+
+    .cookie-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.05s ease;
+      outline: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cookie-btn:active {
+      transform: scale(0.9);
+    }
+
+    .cookie-img {
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle at 30% 30%, #f9d56e, #b5651d);
+      border-radius: 50%;
+      box-shadow: 0 0 30px #f0a500, 0 0 60px #b5651d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+    }
+
+    .upgrades {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .upgrade-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 1.2rem;
+      padding: 0.9rem 1.2rem;
+      color: #f0e6d2;
+      font-size: 1.1rem;
+      font-weight: bold;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .upgrade-btn:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .upgrade-btn.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .upgrade-name {
+      font-size: 1.3rem;
+    }
+
+    .upgrade-desc {
+      font-size: 0.9rem;
+      color: #c0c0e0;
+    }
+
+    .upgrade-cost {
+      font-weight: normal;
+      color: #f7d774;
+    }
+
+    .reset-btn {
+      background: rgba(255, 100, 100, 0.15);
+      border: 1px solid rgba(255, 150, 150, 0.5);
+      color: #ffbaba;
+      padding: 0.5rem 1.5rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .reset-btn:active {
+      background: rgba(255, 100, 100, 0.3);
+    }
+
+    @media (max-width: 380px) {
+      .cookie-img {
+        width: 140px;
+        height: 140px;
+        font-size: 3rem;
+      }
+      .cookie-count {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Stats -->
+    <div class="stats">
+      <div class="cookie-count" id="cookieDisplay">0</div>
+      <div class="per-second" id="cpsDisplay">per second: 0</div>
+    </div>
+
+    <!-- Clickable Cookie -->
+    <button class="cookie-btn" id="cookieButton" aria-label="Tap to earn cookies">
+      <div class="cookie-img">🍪</div>
+    </button>
+
+    <!-- Upgrades -->
+    <div class="upgrades" id="upgradeContainer"></div>
+
+    <!-- Reset -->
+    <button class="reset-btn" id="resetButton">Reset Progress</button>
+  </div>
+
+  <script>
+    (function() {
+      // ----- Game State -----
+      let cookies = 0;
+      let clickValue = 1;        // base cookies per tap (increased by Power Glove)
+      const upgradesData = [
+        {
+          id: 'autoClicker',
+          name: 'Auto Clicker',
+          desc: '+1 cookie / sec',
+          baseCost: 15,
+          costGrowth: 1.15,
+          incomePerSec: 1,
+          owned: 0
+        },
+        {
+          id: 'powerGlove',
+          name: 'Power Glove',
+          desc: '+1 cookie per tap',
+          baseCost: 100,
+          costGrowth: 1.20,
+          incomePerSec: 0,     // doesn't produce idle income
+          owned: 0
+        },
+        {
+          id: 'robotBaker',
+          name: 'Robot Baker',
+          desc: '+5 cookies / sec',
+          baseCost: 500,
+          costGrowth: 1.25,
+          incomePerSec: 5,
+          owned: 0
+        },
+        {
+          id: 'timeWarper',
+          name: 'Time Warper',
+          desc: '+10 cookies / sec',
+          baseCost: 2000,
+          costGrowth: 1.30,
+          incomePerSec: 10,
+          owned: 0
+        }
+      ];
+
+      // ----- DOM Elements -----
+      const cookieDisplay = document.getElementById('cookieDisplay');
+      const cpsDisplay = document.getElementById('cpsDisplay');
+      const cookieButton = document.getElementById('cookieButton');
+      const upgradeContainer = document.getElementById('upgradeContainer');
+      const resetButton = document.getElementById('resetButton');
+
+      // ----- Helper Functions -----
+      function formatNumber(num) {
+        return Math.floor(num).toLocaleString('en-US');
+      }
+
+      function getUpgradeCost(upgrade) {
+        return Math.floor(upgrade.baseCost * Math.pow(upgrade.costGrowth, upgrade.owned));
+      }
+
+      function calculateCPS() {
+        return upgradesData.reduce((sum, upg) => sum + (upg.incomePerSec * upg.owned), 0);
+      }
+
+      function updateClickValue() {
+        const powerGlove = upgradesData.find(u => u.id === 'powerGlove');
+        clickValue = 1 + powerGlove.owned;
+      }
+
+      // ----- Save / Load -----
+      function saveGame() {
+        const saveData = {
+          cookies: cookies,
+          upgrades: upgradesData.map(u => ({ id: u.id, owned: u.owned }))
+        };
+        localStorage.setItem('cosmicCookieSave', JSON.stringify(saveData));
+      }
+
+      function loadGame() {
+        const saved = localStorage.getItem('cosmicCookieSave');
+        if (saved) {
+          try {
+            const data = JSON.parse(saved);
+            cookies = data.cookies || 0;
+            if (data.upgrades) {
+              data.upgrades.forEach(savedUpg => {
+                const upg = upgradesData.find(u => u.id === savedUpg.id);
+                if (upg) upg.owned = savedUpg.owned || 0;
+              });
+            }
+            updateClickValue();
+          } catch (e) {
+            console.warn('Failed to load save, resetting.');
+            cookies = 0;
+            upgradesData.forEach(u => u.owned = 0);
+          }
+        }
+      }
+
+      function resetGame() {
+        if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+          cookies = 0;
+          upgradesData.forEach(u => u.owned = 0);
+          updateClickValue();
+          saveGame();
+          render();
+        }
+      }
+
+      // ----- Purchase Upgrade -----
+      function buyUpgrade(upgrade) {
+        const cost = getUpgradeCost(upgrade);
+        if (cookies >= cost) {
+          cookies -= cost;
+          upgrade.owned++;
+          updateClickValue();
+          saveGame();
+          render();
+        }
+      }
+
+      // ----- Render UI -----
+      function render() {
+        // Update stats
+        cookieDisplay.textContent = formatNumber(cookies) + ' 🍪';
+        const cps = calculateCPS();
+        cpsDisplay.textContent = `per second: ${formatNumber(cps)}`;
+
+        // Render upgrade buttons
+        upgradeContainer.innerHTML = '';
+        upgradesData.forEach(upg => {
+          const cost = getUpgradeCost(upg);
+          const canAfford = cookies >= cost;
+
+          const btn = document.createElement('button');
+          btn.className = 'upgrade-btn' + (canAfford ? '' : ' disabled');
+          btn.innerHTML = `
+            <span class="upgrade-name">${upg.name} (${upg.owned})</span>
+            <span class="upgrade-desc">${upg.desc}</span>
+            <span class="upgrade-cost">Cost: ${formatNumber(cost)} 🍪</span>
+          `;
+          if (canAfford) {
+            btn.addEventListener('click', () => buyUpgrade(upg));
+          }
+          upgradeContainer.appendChild(btn);
+        });
+      }
+
+      // ----- Idle Loop -----
+      function idleTick() {
+        const cps = calculateCPS();
+        if (cps > 0) {
+          cookies += cps / 10;   // update every 100ms → add 1/10 of per-second amount
+          saveGame();            // auto-save periodically
+          render();
+        }
+      }
+
+      // ----- Initialization -----
+      function init() {
+        loadGame();
+        render();
+
+        // Tap handler (works for both click and touch)
+        cookieButton.addEventListener('click', (e) => {
+          e.preventDefault();
+          cookies += clickValue;
+          saveGame();
+          render();
+        });
+
+        // Prevent double-tap zoom on cookie button (especially mobile)
+        cookieButton.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          cookies += clickValue;
+          saveGame();
+          render();
+        });
+
+        resetButton.addEventListener('click', resetGame);
+
+        // Idle income every 100ms
+        setInterval(idleTick, 100);
+      }
+
+      // Start the game
+      init();
+    })();
+  </script>
+</body>
+</html>

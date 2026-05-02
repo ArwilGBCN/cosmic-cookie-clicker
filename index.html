@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cosmic Cookie Clicker - Play Online</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      color: #f0e6d2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      text-align: center;
+    }
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 0.5rem;
+      color: #f7d774;
+      text-shadow: 0 0 15px #f0a500;
+    }
+    .subtitle {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      color: #c0c0e0;
+    }
+    .game-frame {
+      width: 100%;
+      height: 650px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 1.5rem;
+      background: #0a0b1a;
+      margin-bottom: 2rem;
+    }
+    .instructions {
+      background: rgba(255,255,255,0.08);
+      border-radius: 1rem;
+      padding: 1.2rem;
+      text-align: left;
+      font-size: 1rem;
+      line-height: 1.5;
+      backdrop-filter: blur(6px);
+    }
+    .instructions h2 {
+      color: #f7d774;
+      margin-bottom: 0.5rem;
+    }
+    .nav-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: #f7d774;
+      text-decoration: none;
+      border: 1px solid #f7d774;
+      padding: 0.5rem 1.5rem;
+      border-radius: 2rem;
+      transition: background 0.2s;
+    }
+    .nav-link:hover { background: rgba(247,215,116,0.15); }
+    @media (max-width: 500px) {
+      h1 { font-size: 2rem; }
+      .game-frame { height: 550px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌟 Cosmic Cookie Clicker 🌟</h1>
+    <p class="subtitle">Tap the cosmic cookie and build your interstellar bakery!</p>
+
+    <!-- Embedded game -->
+    <iframe class="game-frame" src="game.html" title="Cosmic Cookie Clicker Game" scrolling="no"></iframe>
+
+    <div class="instructions">
+      <h2>How to Play</h2>
+      <p>🍪 <strong>Tap</strong> the giant cookie to earn cookies.</p>
+      <p>🛒 <strong>Buy upgrades</strong> – they generate cookies automatically or boost your tap value.</p>
+      <p>💾 <strong>Auto‑save</strong> – progress is saved in your browser. Come back anytime!</p>
+      <p>📱 Works on mobile and desktop – touch‑friendly.</p>
+    </div>
+
+    <a class="nav-link" href="dev.html">About the Developer</a>
+  </div>
+</body>
+</html>
