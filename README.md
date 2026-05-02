@@ -25,11 +25,6 @@ A mobile‑friendly incremental (idle) clicker game built with vanilla HTML, CSS
 - Vanilla JavaScript (no frameworks)
 - localStorage for saving/loading
 
-## 📸 Screenshots
-*(Add screenshots here after recording)*
-<!-- Example:
-![Gameplay on mobile](screenshots/mobile-gameplay.png)
--->
 
 ## 🗓 2-Week Sprint Plan
 See the commit history for daily progress. Rough plan:
@@ -52,6 +47,6 @@ See the commit history for daily progress. Rough plan:
 | 14  | Deploy to GitHub Pages, final commit & submission |
 
 ## 👨‍💻 Developer
-[Your Name] – 2nd Year IT Student  
+[Arwil Gabriel A. Gabucan] – 2nd Year IT Student  
 Roles: Game Design, Programming, UI/UX, Testing  
-GitHub: [your-username](https://github.com/your-username)
+GitHub: [ArwilGBCN](https://github.com/ArwilGBCN)
